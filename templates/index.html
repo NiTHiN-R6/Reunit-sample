@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}ReuniteAI – Home & Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Hero Banner -->
+    <div class="hero-banner mb-5 text-white">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-danger mb-2 px-3 py-2 text-uppercase fw-bold letter-spacing-1">
+                    <i class="bi bi-shield-exclamation me-1"></i> Disaster Relief & Recovery Portal
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Reunite<span class="text-info">AI</span> Portal</h1>
+                <p class="lead mb-4" style="max-width: 650px; opacity: 0.95;">
+                    Connecting separated families and shelter coordinators during natural disasters like floods, landslides, and earthquakes through intelligent name and location matching.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('missing') }}" class="btn btn-light btn-lg px-4 fw-semibold text-primary shadow-sm">
+                        <i class="bi bi-person-exclamation me-2 text-danger"></i> Report Missing
+                    </a>
+                    <a href="{{ url_for('found') }}" class="btn btn-outline-light btn-lg px-4 fw-semibold shadow-sm">
+                        <i class="bi bi-person-check me-2 text-success"></i> Register Found
+                    </a>
+                    <a href="{{ url_for('matches') }}" class="btn btn-info btn-lg px-4 fw-semibold text-dark shadow-sm">
+                        <i class="bi bi-cpu me-2"></i> View Matched Missing Persons
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-center">
+                <div class="p-3 bg-white bg-opacity-10 rounded-4 border border-white border-opacity-25 shadow">
+                    <i class="bi bi-heart-pulse text-info" style="font-size: 5rem;"></i>
+                    <h5 class="mt-2 fw-bold">Rapid Assistance</h5>
+                    <p class="small text-white-50 mb-0">Empowering disaster response with automated phonetic & fuzzy search algorithms.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <div class="stat-box border-start border-4 border-danger">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stat-number text-danger">{{ total_missing }}</div>
+                        <div class="stat-label">Missing Persons Reported</div>
+                    </div>
+                    <div class="card-icon-wrapper icon-missing mb-0">
+                        <i class="bi bi-person-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-box border-start border-4 border-success">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stat-number text-success">{{ total_found }}</div>
+                        <div class="stat-label">Found / Sheltered Persons</div>
+                    </div>
+                    <div class="card-icon-wrapper icon-found mb-0">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-box border-start border-4 border-primary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="stat-number text-primary">{{ potential_matches }}</div>
+                        <div class="stat-label">Potential AI Matches (≥70%)</div>
+                    </div>
+                    <div class="card-icon-wrapper icon-match mb-0">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Actions -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="card feature-card h-100 p-4">
+                <div class="card-icon-wrapper icon-missing">
+                    <i class="bi bi-person-plus-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark">Report Missing</h5>
+                <p class="text-muted small flex-grow-1">
+                    Families and relatives can submit details and last known locations of separated family members.
+                </p>
+                <a href="{{ url_for('missing') }}" class="btn btn-outline-danger w-100 fw-semibold">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Report Now
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card feature-card h-100 p-4">
+                <div class="card-icon-wrapper icon-found">
+                    <i class="bi bi-house-door-fill"></i>
+                </div>
+                <h5 class="fw-bold text-dark">Register Found</h5>
+                <p class="text-muted small flex-grow-1">
+                    Relief camp and shelter personnel record rescued individuals arriving at safe shelters.
+                </p>
+                <a href="{{ url_for('found') }}" class="btn btn-outline-success w-100 fw-semibold">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Register Entry
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card feature-card h-100 p-4">
+                <div class="card-icon-wrapper icon-match">
+                    <i class="bi bi-magic"></i>
+                </div>
+                <h5 class="fw-bold text-dark">AI Matching Engine</h5>
+                <p class="text-muted small flex-grow-1">
+                    Fuzzy name matching via RapidFuzz detects spelling discrepancies and finds high-confidence leads.
+                </p>
+                <a href="{{ url_for('matches') }}" class="btn btn-outline-primary w-100 fw-semibold">
+                    <i class="bi bi-arrow-right-circle me-1"></i> View Matches
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card feature-card h-100 p-4">
+                <div class="card-icon-wrapper icon-records">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+                <h5 class="fw-bold text-dark">View All Records</h5>
+                <p class="text-muted small flex-grow-1">
+                    Browse all missing reports and shelter registries with search and filtering capabilities.
+                </p>
+                <a href="{{ url_for('records') }}" class="btn btn-outline-warning text-dark w-100 fw-semibold">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Browse Records
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="card border-0 bg-white rounded-4 shadow-sm p-4 p-md-5">
+        <h3 class="fw-bold text-dark mb-4 text-center">How ReuniteAI Works</h3>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; font-size: 1.5rem;">
+                        <i class="bi bi-1-circle-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">1. Multi-Source Entry</h5>
+                    <p class="text-muted small mb-0">Citizens log missing relatives while shelters register survivors in real-time without complex logins.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="bg-info bg-opacity-10 text-info rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; font-size: 1.5rem;">
+                        <i class="bi bi-2-circle-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">2. RapidFuzz Analysis</h5>
+                    <p class="text-muted small mb-0">Our engine compares phonetic variants, typos, and token order (e.g. "Anjali Kumar" vs "Anjaly Kumar") alongside location proximity.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px; font-size: 1.5rem;">
+                        <i class="bi bi-3-circle-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">3. Reunification Lead</h5>
+                    <p class="text-muted small mb-0">Scores ≥70% are surfaced with clear badges, contact locations, and shelter coordinators for fast family contact.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,316 @@
+/* ReuniteAI - Disaster Management Theme CSS */
+:root {
+    --primary-blue: #0d6efd;
+    --dark-blue: #0a3d62;
+    --navy-blue: #0c2461;
+    --light-blue: #e8f4fd;
+    --accent-blue: #38ada9;
+    --danger-red: #eb4d4b;
+    --success-green: #20bf6b;
+    --warning-orange: #f39c12;
+    --text-dark: #2c3e50;
+    --bg-light: #f8fafc;
+}
+
+body {
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar */
+.navbar-custom {
+    background: linear-gradient(135deg, var(--navy-blue) 0%, var(--dark-blue) 100%);
+    box-shadow: 0 4px 15px rgba(10, 61, 98, 0.25);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.45rem;
+    letter-spacing: 0.5px;
+    color: #ffffff !important;
+}
+
+.brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    margin-right: 10px;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85) !important;
+    padding: 0.5rem 1rem !important;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Hero Section */
+.hero-banner {
+    background: linear-gradient(135deg, rgba(12, 36, 97, 0.92) 0%, rgba(13, 110, 253, 0.85) 100%),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="none" width="100" height="100"/><circle cx="50" cy="50" r="1.5" fill="%23ffffff" opacity="0.1"/></svg>');
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 3.5rem 2.5rem;
+    box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-banner::after {
+    content: '';
+    position: absolute;
+    bottom: -50px;
+    right: -50px;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Feature Cards */
+.feature-card {
+    border: none;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(13, 110, 253, 0.15);
+}
+
+.card-icon-wrapper {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    margin-bottom: 1.2rem;
+}
+
+.icon-missing {
+    background: #fee2e2;
+    color: #ef4444;
+}
+
+.icon-found {
+    background: #dcfce7;
+    color: #10b981;
+}
+
+.icon-match {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.icon-records {
+    background: #fef3c7;
+    color: #f59e0b;
+}
+
+/* Stat Counters */
+.stat-box {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    border-left: 4px solid var(--primary-blue);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.stat-number {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--navy-blue);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    font-weight: 600;
+    margin-top: 0.4rem;
+}
+
+/* Forms */
+.form-card {
+    background: #ffffff;
+    border-radius: 14px;
+    border: none;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+    padding: 2.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #334155;
+    font-size: 0.92rem;
+    margin-bottom: 0.4rem;
+}
+
+.form-control, .form-select {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+}
+
+/* Tables */
+.custom-table {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.custom-table thead {
+    background: #0f172a;
+    color: #ffffff;
+}
+
+.custom-table thead th {
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem 1.2rem;
+    border: none;
+}
+
+.custom-table tbody td {
+    padding: 1rem 1.2rem;
+    vertical-align: middle;
+    border-color: #f1f5f9;
+}
+
+.table-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid #e2e8f0;
+}
+
+.avatar-placeholder {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* Match Card */
+.match-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+}
+
+.match-card:hover {
+    border-color: var(--primary-blue);
+    box-shadow: 0 8px 24px rgba(13, 110, 253, 0.12);
+}
+
+.similarity-badge {
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 0.45rem 1rem;
+    border-radius: 30px;
+    display: inline-block;
+}
+
+.badge-high {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+}
+
+.badge-mid {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+}
+
+.badge-moderate {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+/* Badges */
+.badge-missing {
+    background-color: #fee2e2;
+    color: #991b1b;
+    font-weight: 600;
+}
+
+.badge-found {
+    background-color: #dcfce7;
+    color: #166534;
+    font-weight: 600;
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+    background-color: #0f172a;
+    color: #94a3b8;
+    padding: 1.5rem 0;
+    font-size: 0.9rem;
+}
+
+footer a {
+    color: #cbd5e1;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: #ffffff;
+}
+
+/* Image preview box */
+.image-preview-container {
+    margin-top: 10px;
+    display: none;
+}
+
+.image-preview-img {
+    max-width: 150px;
+    max-height: 150px;
+    border-radius: 8px;
+    border: 2px solid #cbd5e1;
+    object-fit: cover;
+}

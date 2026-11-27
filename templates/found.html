@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Register Found Person – ReuniteAI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Breadcrumb / Header -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-person-check text-success me-2"></i> Register Found Person
+                    </h2>
+                    <p class="text-muted mb-0">Record individuals rescued or admitted to relief shelters and camps.</p>
+                </div>
+                <a href="{{ url_for('records') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Records
+                </a>
+            </div>
+
+            <!-- Form Card -->
+            <div class="card form-card">
+                <form action="{{ url_for('found') }}" method="POST" enctype="multipart/form-data" novalidate id="foundForm">
+
+                    <div class="mb-4 pb-2 border-bottom">
+                        <h5 class="fw-bold text-success mb-1">Person & Shelter Information</h5>
+                        <small class="text-muted">Enter details gathered at the shelter reception.</small>
+                    </div>
+
+                    <!-- Person Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name of Found Person <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="e.g., Anjaly Kumar" required>
+                        <div class="form-text">As stated by the individual or accompanying rescue personnel.</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <!-- Age -->
+                        <div class="col-md-6">
+                            <label for="age" class="form-label">Age (Approximate) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="age" name="age" min="1" max="120" placeholder="e.g., 24" required>
+                        </div>
+                        <!-- Gender -->
+                        <div class="col-md-6">
+                            <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                            <select class="form-select" id="gender" name="gender" required>
+                                <option value="" selected disabled>Select Gender</option>
+                                <option value="Female">Female</option>
+                                <option value="Male">Male</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Shelter Name -->
+                    <div class="mb-3">
+                        <label for="shelter_name" class="form-label">Shelter / Camp Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="shelter_name" name="shelter_name" placeholder="e.g., Red Cross Relief Center #4" required>
+                    </div>
+
+                    <!-- Shelter Location -->
+                    <div class="mb-3">
+                        <label for="shelter_location" class="form-label">Shelter Location <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="shelter_location" name="shelter_location" placeholder="e.g., Wayanad Relief Camp, Kerala" required>
+                        <div class="form-text">Specify city, district, or municipal zone to enable location matching.</div>
+                    </div>
+
+                    <!-- Photo Upload (Optional) -->
+                    <div class="mb-3">
+                        <label for="photo" class="form-label">Photograph <span class="badge bg-secondary">Optional</span></label>
+                        <input class="form-control" type="file" id="photo" name="photo" accept="image/png, image/jpeg, image/jpg, image/webp" onchange="previewImage(this)">
+                        <div class="form-text">Accepted formats: JPG, PNG, WEBP. Max size 5MB.</div>
+                        <div class="image-preview-container" id="previewContainer">
+                            <img src="" alt="Preview" id="imagePreview" class="image-preview-img mt-2">
+                        </div>
+                    </div>
+
+                    <!-- Registered By / Staff Name -->
+                    <div class="mb-4">
+                        <label for="reported_by" class="form-label">Registered By (Staff / Volunteer)</label>
+                        <input type="text" class="form-control" id="reported_by" name="reported_by" placeholder="e.g., Volunteer Priya / Officer Joseph">
+                        <div class="form-text">Name or ID of the shelter desk volunteer.</div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg fw-semibold shadow-sm">
+                            <i class="bi bi-check-circle-fill me-2"></i> Register Found Person Record
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Helpful Notice -->
+            <div class="alert alert-success mt-4 d-flex align-items-center" role="alert">
+                <i class="bi bi-shield-check fs-4 me-3 text-success"></i>
+                <div class="small">
+                    <strong>Quick Verification:</strong> After registering, navigate to <strong>AI Matches</strong> to immediately see if this individual correlates with any pending missing reports.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewImage(input) {
+    const container = document.getElementById('previewContainer');
+    const preview = document.getElementById('imagePreview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            container.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        container.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

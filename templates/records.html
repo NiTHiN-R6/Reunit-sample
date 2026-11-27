@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Registered Records – ReuniteAI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">
+                <i class="bi bi-table text-primary me-2"></i> Disaster Registry Records
+            </h2>
+            <p class="text-muted mb-0">Browse and manage all registered Missing and Found persons in the database.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('missing') }}" class="btn btn-outline-danger fw-semibold">
+                <i class="bi bi-person-exclamation me-1"></i> + Report Missing
+            </a>
+            <a href="{{ url_for('found') }}" class="btn btn-outline-success fw-semibold">
+                <i class="bi bi-person-check me-1"></i> + Register Found
+            </a>
+            <a href="{{ url_for('matches') }}" class="btn btn-primary fw-semibold">
+                <i class="bi bi-cpu me-1"></i> View All Matches
+            </a>
+            <a href="{{ url_for('clear_dataset_route') }}" class="btn btn-outline-secondary fw-semibold" onclick="return confirm('Are you sure you want to clear all records from the database?');">
+                <i class="bi bi-trash3 me-1 text-danger"></i> Clear Dataset
+            </a>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs for Tables -->
+    <ul class="nav nav-pills mb-4 gap-2" id="recordsTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active px-4 fw-semibold" id="missing-tab" data-bs-toggle="pill" data-bs-target="#missing-pane" type="button" role="tab">
+                <i class="bi bi-person-exclamation me-1 text-danger"></i> Missing Persons ({{ missing_records|length }})
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link px-4 fw-semibold" id="found-tab" data-bs-toggle="pill" data-bs-target="#found-pane" type="button" role="tab">
+                <i class="bi bi-person-check me-1 text-success"></i> Found / In Shelters ({{ found_records|length }})
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="recordsTabContent">
+
+        <!-- MISSING PERSONS TAB -->
+        <div class="tab-pane fade show active" id="missing-pane" role="tabpanel">
+            <div class="card custom-table border-0">
+                <div class="card-header bg-danger bg-opacity-10 py-3 border-0">
+                    <h5 class="mb-0 fw-bold text-danger">
+                        <i class="bi bi-person-x-fill me-2"></i> Missing Persons Registry
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">Photo</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Last-Known Location</th>
+                                <th>Reported By</th>
+                                <th>Status</th>
+                                <th style="min-width: 170px;">Matched Person Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if missing_records %}
+                                {% for person in missing_records %}
+                                <tr>
+                                    <td>
+                                        {% if person.photo %}
+                                            <img src="{{ url_for('static', filename='uploads/' + person.photo) }}" alt="{{ person.name }}" class="table-avatar">
+                                        {% else %}
+                                            <div class="avatar-placeholder">
+                                                {{ person.name[0]|upper }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark">{{ person.name }}</span>
+                                        <div class="text-muted small">ID: #MP-{{ person.person_id }}</div>
+                                    </td>
+                                    <td>{{ person.age }} yrs</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">{{ person.gender }}</span>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                                        <span>{{ person.location }}</span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ person.reported_by if person.reported_by else 'Not specified' }}</small>
+                                    </td>
+                                    <td>
+                                        {% if person.status == 'Reunited' %}
+                                            <span class="badge bg-success">Reunited</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Active Search</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if person.similarity_score and person.similarity_score >= 70 %}
+                                            <a href="{{ url_for('matches', missing_id=person.person_id) }}" class="btn btn-sm btn-success fw-semibold shadow-sm text-nowrap">
+                                                <i class="bi bi-eye-fill me-1"></i> View Matched Person
+                                                <span class="badge bg-white text-success ms-1">{{ "%.0f"|format(person.similarity_score) }}%</span>
+                                            </a>
+                                            {% if person.matched_found_name %}
+                                                <div class="small text-muted mt-1 fst-italic">
+                                                    Matched with: {{ person.matched_found_name }}
+                                                </div>
+                                            {% endif %}
+                                        {% else %}
+                                            <a href="{{ url_for('matches', search_name=person.name) }}" class="btn btn-sm btn-outline-primary text-nowrap">
+                                                <i class="bi bi-search me-1"></i> View Matched Person
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                                        No missing persons reported yet. <a href="{{ url_for('missing') }}">Report one now</a>.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOUND PERSONS TAB -->
+        <div class="tab-pane fade" id="found-pane" role="tabpanel">
+            <div class="card custom-table border-0">
+                <div class="card-header bg-success bg-opacity-10 py-3 border-0">
+                    <h5 class="mb-0 fw-bold text-success">
+                        <i class="bi bi-person-check-fill me-2"></i> Found / Sheltered Persons Registry
+                    </h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">Photo</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Shelter & Location</th>
+                                <th>Registered By</th>
+                                <th>Status</th>
+                                <th style="min-width: 170px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if found_records %}
+                                {% for person in found_records %}
+                                <tr>
+                                    <td>
+                                        {% if person.photo %}
+                                            <img src="{{ url_for('static', filename='uploads/' + person.photo) }}" alt="{{ person.name }}" class="table-avatar">
+                                        {% else %}
+                                            <div class="avatar-placeholder">
+                                                {{ person.name[0]|upper }}
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark">{{ person.name }}</span>
+                                        <div class="text-muted small">ID: #FP-{{ person.person_id }}</div>
+                                    </td>
+                                    <td>{{ person.age }} yrs</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">{{ person.gender }}</span>
+                                    </td>
+                                    <td>
+                                        <i class="bi bi-building text-success me-1"></i>
+                                        <span>{{ person.location }}</span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ person.reported_by if person.reported_by else 'Shelter Staff' }}</small>
+                                    </td>
+                                    <td>
+                                        {% if person.status == 'Reunited' %}
+                                            <span class="badge bg-success">Reunited</span>
+                                        {% else %}
+                                            <span class="badge bg-info text-dark">In Shelter</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('matches', search_name=person.name) }}" class="btn btn-sm btn-outline-success text-nowrap">
+                                            <i class="bi bi-search me-1"></i> View Matched Person
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary"></i>
+                                        No found persons registered yet. <a href="{{ url_for('found') }}">Register one now</a>.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

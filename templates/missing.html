@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Report Missing Person & Check Matches – ReuniteAI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <!-- Breadcrumb / Header -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-person-exclamation text-danger me-2"></i> Report Missing Person
+                    </h2>
+                    <p class="text-muted mb-0">Submit details or instantly check for matches in relief camp shelters.</p>
+                </div>
+                <a href="{{ url_for('records') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Records
+                </a>
+            </div>
+
+            <!-- Instant Search Results (If user clicked "View Matched Person for Entered Info") -->
+            {% if searched %}
+                <div class="card border-0 shadow mb-4" id="instantResults">
+                    <div class="card-header bg-primary text-white py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 fw-bold">
+                                <i class="bi bi-cpu me-2"></i> Instant Match Results for: "{{ entered_name }}"
+                            </h5>
+                            <span class="badge bg-light text-primary fw-bold">{{ instant_matches|length }} Result(s) &ge; 70%</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4 bg-light">
+                        {% if instant_matches %}
+                            <p class="text-muted small mb-3">
+                                RapidFuzz compared <strong>"{{ entered_name }}"</strong> against all people currently registered in disaster relief shelters:
+                            </p>
+                            <div class="row g-3">
+                                {% for m in instant_matches %}
+                                <div class="col-12">
+                                    <div class="card p-3 border shadow-sm">
+                                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                {% if m.found_photo %}
+                                                    <img src="{{ url_for('static', filename='uploads/' + m.found_photo) }}" alt="{{ m.found_name }}" class="table-avatar" style="width: 55px; height: 55px;">
+                                                {% else %}
+                                                    <div class="avatar-placeholder" style="width: 55px; height: 55px; font-size: 1.3rem;">
+                                                        {{ m.found_name[0]|upper }}
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h5 class="fw-bold text-dark mb-1">{{ m.found_name }}</h5>
+                                                    <div class="small text-muted">
+                                                        Age: {{ m.found_age }} &bull; Gender: {{ m.found_gender }}
+                                                    </div>
+                                                    <div class="small text-secondary mt-1">
+                                                        <i class="bi bi-building text-success me-1"></i>
+                                                        <strong>Shelter:</strong> {{ m.found_location }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="similarity-badge {% if m.similarity_score >= 90 %}badge-high{% elif m.similarity_score >= 80 %}badge-mid{% else %}badge-moderate{% endif %} mb-2">
+                                                    {{ m.similarity_score }}% Match
+                                                </div>
+                                                <div>
+                                                    {% if m.location_match %}
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                            <i class="bi bi-geo-alt-fill"></i> Location Match
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="alert alert-success mt-3 mb-0 small">
+                                <i class="bi bi-check-circle-fill me-1 text-success"></i>
+                                <strong>Potential match identified!</strong> Click <em>"Submit Missing Person Report"</em> below to formally register this report in the system.
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="bi bi-search fs-2 text-secondary mb-2 d-block"></i>
+                                <h6 class="fw-bold text-dark">No Shelter Matches &ge; 70% Found for "{{ entered_name }}"</h6>
+                                <p class="text-muted small mb-0">
+                                    No one with a similar spelling is currently registered in shelters. Submit the report below so rescue staff are notified as new individuals arrive.
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Form Card -->
+            <div class="card form-card">
+                <form action="{{ url_for('missing') }}" method="POST" enctype="multipart/form-data" novalidate id="missingForm">
+
+                    <div class="mb-4 pb-2 border-bottom">
+                        <h5 class="fw-bold text-primary mb-1">Personal Details</h5>
+                        <small class="text-muted">Enter details below to submit a report or check for existing matches.</small>
+                    </div>
+
+                    <!-- Person Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name of Missing Person <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ entered_name or '' }}" placeholder="e.g., Anjali Kumar" required>
+                        <div class="form-text">Enter common names or aliases. The AI handles typos and alternate spellings.</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <!-- Age -->
+                        <div class="col-md-6">
+                            <label for="age" class="form-label">Age (Approximate) <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="age" name="age" min="1" max="120" value="{{ entered_age or '' }}" placeholder="e.g., 24" required>
+                        </div>
+                        <!-- Gender -->
+                        <div class="col-md-6">
+                            <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                            <select class="form-select" id="gender" name="gender" required>
+                                <option value="" disabled {% if not entered_gender %}selected{% endif %}>Select Gender</option>
+                                <option value="Female" {% if entered_gender == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Male" {% if entered_gender == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Other" {% if entered_gender == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Last Known Location -->
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Last-Known Location <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="location" name="location" value="{{ entered_location or '' }}" placeholder="e.g., Wayanad Town, Near Bridge, Kerala" required>
+                        <div class="form-text">Include village, district, or landmark where they were last seen.</div>
+                    </div>
+
+                    <!-- Photo Upload (Optional) -->
+                    <div class="mb-3">
+                        <label for="photo" class="form-label">Photograph <span class="badge bg-secondary">Optional</span></label>
+                        <input class="control form-control" type="file" id="photo" name="photo" accept="image/png, image/jpeg, image/jpg, image/webp" onchange="previewImage(this)">
+                        <div class="form-text">Accepted formats: JPG, PNG, WEBP. Max size 5MB.</div>
+                        <div class="image-preview-container" id="previewContainer">
+                            <img src="" alt="Preview" id="imagePreview" class="image-preview-img mt-2">
+                        </div>
+                    </div>
+
+                    <!-- Reporter Info (Optional) -->
+                    <div class="mb-4">
+                        <label for="reported_by" class="form-label">Reported By (Name / Contact)</label>
+                        <input type="text" class="form-control" id="reported_by" name="reported_by" value="{{ entered_reported_by or '' }}" placeholder="e.g., Ramesh Kumar (Brother) - 9876543210">
+                        <div class="form-text">Allows shelter coordinators to contact you once a match is confirmed.</div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <button type="submit" name="action" value="instant_match" class="btn btn-primary btn-lg w-100 fw-semibold shadow-sm">
+                                <i class="bi bi-search me-2"></i> View Matched Person
+                            </button>
+                            <div class="form-text text-center mt-1">Checks shelter records for the entered name.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" name="action" value="save" class="btn btn-danger btn-lg w-100 fw-semibold shadow-sm">
+                                <i class="bi bi-send-fill me-2"></i> Submit Missing Report
+                            </button>
+                            <div class="form-text text-center mt-1">Saves record to SQLite database.</div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Helpful Notice -->
+            <div class="alert alert-info mt-4 d-flex align-items-center" role="alert">
+                <i class="bi bi-info-circle-fill fs-4 me-3 text-info"></i>
+                <div class="small">
+                    <strong>BCA Guide Demonstration Tip:</strong> You can click <strong>"View Matched Person"</strong> to perform an instant live RapidFuzz lookup for the entered information, or click <strong>"Submit Missing Report"</strong> to register the record.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewImage(input) {
+    const container = document.getElementById('previewContainer');
+    const preview = document.getElementById('imagePreview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            container.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        container.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}
